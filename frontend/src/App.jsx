@@ -11,6 +11,7 @@ import SosPrioritization from './pages/SosPrioritization'
 import Reports from './pages/Reports'
 import Events from './pages/Events'
 import BarangaySummary from './pages/BarangaySummary'
+import ActivityLog from './pages/ActivityLog'
 // Barangay Admin
 import QrReview from './pages/barangay/QrReview'
 import Households from './pages/barangay/Households'
@@ -21,6 +22,7 @@ import BarangayAnnouncements from './pages/barangay/Announcements'
 import History from './pages/barangay/History'
 import StaffAccounts from './pages/barangay/StaffAccounts'
 import UpdateRequests from './pages/barangay/UpdateRequests'
+import ProblemReports from './pages/barangay/ProblemReports'
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth()
@@ -52,6 +54,7 @@ export default function App() {
         <Route path="/reports" element={lgu(<Reports />)} />
         <Route path="/barangays" element={lgu(<BarangaySummary />)} />
         <Route path="/barangays/:id" element={lgu(<BarangaySummary />)} />
+        <Route path="/activity-log" element={lgu(<ActivityLog />)} />
         <Route path="/analytics" element={<Navigate to="/" replace />} />
 
         <Route path="/distributions" element={brgy(<Distributions />)} />
@@ -63,6 +66,7 @@ export default function App() {
         <Route path="/announcements" element={brgy(<BarangayAnnouncements />)} />
         <Route path="/history" element={brgy(<History />)} />
         <Route path="/staff" element={brgy(<StaffAccounts />)} />
+        <Route path="/problem-reports" element={brgy(<ProblemReports />)} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

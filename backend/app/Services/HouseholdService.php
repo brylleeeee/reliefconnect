@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendSms;
 use App\Models\Household;
 use App\Models\HouseholdMember;
 use App\Models\User;
@@ -81,10 +82,30 @@ class HouseholdService
             $household->save();
         }
 
-        // TODO: send the reference number to $household->contact_number via the SMS gateway
+        $this->smsReferenceNumber($household);
         app(ResidentNotifier::class)->reviewed($household); // bell in the resident app (walk-ins have no account yet)
 
         return $household;
+    }
+
+    /**
+     * Texts the reference number to the household's mobile number through the SMS gateway,
+     * so residents without the app (or with a damaged QR) still have it. Sent after the
+     * database transaction commits, so a walk-in that fails to save sends nothing.
+     */
+    private function smsReferenceNumber(Household $household): void
+    {
+        $number = SmsGateway::normalize($household->contact_number);
+        if (! $number || ! $household->reference_number) {
+            return;
+        }
+
+        $household->loadMissing('barangay');
+        $message = "ReliefConnect: Your household in Barangay {$household->barangay?->name} is approved. "
+            ."Reference no.: {$household->reference_number}. Show your QR in the app or give this number "
+            .'to the distribution staff when claiming aid. Keep it private.';
+
+        SendSms::dispatch($number, $message)->afterCommit();
     }
 
     public function reject(Household $household, User $reviewer, string $reason): Household

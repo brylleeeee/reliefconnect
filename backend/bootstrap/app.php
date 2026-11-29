@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Laravel sees the real https:// scheme and client IP.
         $middleware->trustProxies(at: '*');
 
+        // Audit trail: records every successful change (see App\Http\Middleware\LogActivity)
+        $middleware->appendToGroup('api', \App\Http\Middleware\LogActivity::class);
+
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);

@@ -49,6 +49,16 @@ return [
         'access_token' => env('EXPO_ACCESS_TOKEN'),
     ],
 
+    // SMS (reference numbers to residents). SMS_DRIVER=semaphore sends through Semaphore,
+    // the Philippine SMS gateway (https://semaphore.co); SMS_DRIVER=log only writes the message
+    // to the Laravel log, so registration still works when there is no key or no credits.
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+        'semaphore_url' => env('SEMAPHORE_URL', 'https://api.semaphore.co/api/v4/messages'),
+        'semaphore_key' => env('SEMAPHORE_API_KEY'),
+        'sender_name' => env('SEMAPHORE_SENDER_NAME'), // optional; must be approved by Semaphore first
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
