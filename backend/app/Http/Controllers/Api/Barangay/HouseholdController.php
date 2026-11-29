@@ -37,6 +37,9 @@ class HouseholdController extends Controller
                 ->whereHas('event', fn ($e) => $e->where('status', 'open'))->count(),
             'update_requests_pending' => \App\Models\HouseholdUpdateRequest::where('status', 'pending')
                 ->whereHas('household', fn ($h) => $h->where('barangay_id', $request->user()->barangay_id))->count(),
+            // Sidebar badge on Problem Reports: reports from residents and staff not yet resolved
+            'reports_open' => \App\Models\SupportReport::where('barangay_id', $request->user()->barangay_id)
+                ->where('status', 'open')->count(),
             'walk_ins_this_month' => $q()->where('registration_type', 'walk_in')
                 ->where('created_at', '>=', now()->startOfMonth())->count(),
             'puroks' => $q()->whereNotNull('purok')->distinct()->orderBy('purok')->pluck('purok'),
@@ -184,28 +187,6 @@ class HouseholdController extends Controller
         $this->service->save($household, $this->validateHousehold($request));
 
         return $household->load('members');
-    }
-
-    /**
-     * Removes a household registered by mistake (e.g. a duplicate or a test entry).
-     * Households that already received aid can't be deleted: their claims are the audit trail.
-     */
-    public function destroy(Request $request, Household $household)
-    {
-        $this->authorizeHousehold($request, $household);
-
-        if ($household->distributions()->exists()) {
-            throw ValidationException::withMessages([
-                'household' => 'This household has already received aid, so it cannot be deleted. Edit it instead if details changed.',
-            ]);
-        }
-
-        foreach ($household->documents as $doc) {
-            Storage::disk('local')->delete($doc->path);
-        }
-        $household->delete(); // members and documents are removed with it
-
-        return response()->noContent();
     }
 
     /** Every aid this household received: when, what event, goods or cash, and how much. */

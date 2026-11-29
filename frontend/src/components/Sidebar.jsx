@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import {
   LayoutGrid, QrCode, Archive, FileText, Users, UserPlus, MapPin, ShieldPlus, Scale,
   CalendarCheck, ClipboardCheck, MapPinned, Megaphone, History as HistoryIcon, TriangleAlert, UserCog, FilePen,
+  MessageSquareWarning, ScrollText,
 } from 'lucide-react'
 import api from '../api/client'
 import useLiveTick from './useLiveTick'
@@ -15,6 +16,7 @@ const BADGE_TEXT = {
   pending: 'waiting for review',
   update_requests_pending: 'waiting for review',
   announcements_unread: 'new',
+  reports_open: 'open',
 }
 
 const LINKS = {
@@ -26,6 +28,7 @@ const LINKS = {
     { to: '/barangays', label: 'Barangay Summary', icon: MapPinned }, // also opened from the Dashboard's Needs attention cards
     { to: '/prioritization', label: 'Aid Prioritization', icon: Scale },
     { to: '/reports', label: 'Reports', icon: FileText },
+    { to: '/activity-log', label: 'Activity Log', icon: ScrollText },
   ],
   barangay_admin: [
     { to: '/distributions', label: 'Distributions', icon: ClipboardCheck, badge: 'distributions_to_schedule' },
@@ -35,6 +38,7 @@ const LINKS = {
     { to: '/walk-in', label: 'Walk-in Registration', icon: UserPlus },
     { to: '/history', label: 'Distribution History', icon: HistoryIcon },
     { to: '/announcements', label: 'Announcements', icon: Megaphone, badge: 'announcements_unread' },
+    { to: '/problem-reports', label: 'Problem Reports', icon: MessageSquareWarning, badge: 'reports_open' },
     { to: '/staff', label: 'Staff Accounts', icon: UserCog },
   ],
 }

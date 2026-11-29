@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AiStatusController;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AnnouncementController;
@@ -95,6 +96,7 @@ Route::middleware(['auth:sanctum', 'role:municipal_admin'])
         Route::delete('/events/{event}', [DistributionEventController::class, 'destroy']);
 
         // Reports: preview (json), CSV and PDF; Excel is built in the browser from the json
+        Route::get('/activity-logs', [ActivityLogController::class, 'index']);
         Route::get('/reports/{type}', [ReportController::class, 'generate'])
             ->whereIn('type', ReportController::TYPES);
     });
@@ -118,7 +120,6 @@ Route::middleware(['auth:sanctum', 'role:barangay_admin'])
         Route::post('/households/{household}/approve', [HouseholdController::class, 'approve']);
         Route::post('/households/{household}/reject', [HouseholdController::class, 'reject']);
         Route::post('/households/{household}/reset-qr', [HouseholdController::class, 'resetQr']);
-        Route::delete('/households/{household}', [HouseholdController::class, 'destroy']);
         Route::get('/households/{household}/claims', [HouseholdController::class, 'claims']);
         Route::put('/households/{household}/representative', [HouseholdController::class, 'setRepresentative']);
         Route::delete('/households/{household}/representative', [HouseholdController::class, 'removeRepresentative']);
